@@ -23,6 +23,22 @@ def add_documents_to_store(chunks):
     chunk_ids=vector_store.add_documents(documents=chunks)
     return chunk_ids
 
-documents=load_document('data/uploads/sample.md')
-chunks=split_documents(documents)
-print(add_documents_to_store(chunks))
+
+def retrieve_documents(query):
+    vector_store=get_vector_store()
+    results=vector_store.similarity_search(query,k=3)
+    return results
+    
+if __name__=="__main__":
+    query="What is python"
+    retrieve_doc=retrieve_documents(query)
+    for id,doc in  enumerate(retrieve_doc):
+        print(f"Document {id}:")
+        print("Content:", doc.page_content)
+        print("Metadata:", doc.metadata)
+        
+    
+    
+# documents=load_document('data/uploads/sample.md')
+# chunks=split_documents(documents)
+# print(add_documents_to_store(chunks))
