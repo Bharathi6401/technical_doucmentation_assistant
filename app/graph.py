@@ -7,6 +7,7 @@ class GraphState(TypedDict):
     question: str
     documents: list
     answer: str
+    sources: list
     
 def retrieve_node(state: GraphState):
     question=state.get("question")
@@ -17,6 +18,28 @@ def retrieve_node(state: GraphState):
 def answer_node(state: GraphState):
     question=state.get("question")
     documents=state.get("documents")
+    sources=[]
+    seen_sources=set()
+    for doc in documents:
+        source=doc.metadata.get("source")
+        page=doc.metadata.get("page")
+        if page is not None:
+            page += 1
+        source_key = (source, page)
+        if source_key not in seen_sources:
+            seen_sources.add(source_key)
+            source_info = {"source": source}
+
+            if page is not None:
+                source_info["page"] = page
+
+            sources.append(source_info)
+            
+#     sources = list(dict.fromkeys(
+#     doc.metadata.get("source")
+#     for doc in documents
+#     if doc.metadata.get("source")
+# ))
     context = " ".join([doc.page_content for doc in documents])
     llm=get_llm()
     prompt = f"""
@@ -35,7 +58,8 @@ def answer_node(state: GraphState):
             Answer:
             """
     response=llm.invoke(prompt)
-    return {"answer":response.content}
+    return {"answer":response.content,
+            "sources":sources}
     
 workflow = StateGraph(GraphState)
 workflow.add_node("retrieve",retrieve_node)

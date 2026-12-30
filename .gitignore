@@ -1,7 +1,23 @@
+# Environment variables
 .env
+
+# Virtual environments
 .venv/
+.venv312/
+venv/
+
+# Python cache
 __pycache__/
 *.pyc
+
+# ChromaDB
 vector_store/
+chroma_db/
+
+# Uploaded documents
 data/uploads/
 data/processed/
+
+# IDE
+.vscode/
+.idea/
