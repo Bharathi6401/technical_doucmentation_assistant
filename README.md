@@ -85,8 +85,9 @@ Accepts a question and generates an answer using retrieved document context.
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
-cd technical_documentation_assistant
+git clone https://github.com/Bharathi6401/technical_doucmentation_assistant.git
+
+cd technical_doucmentation_assistant
 ```
 
 ### 2. Create a Virtual Environment

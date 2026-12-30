@@ -8,7 +8,7 @@ class GraphState(TypedDict):
     documents: list
     answer: str
     sources: list
-    
+
 def retrieve_node(state: GraphState):
     question=state.get("question")
     documents = retrieve_documents(question)
@@ -34,7 +34,7 @@ def answer_node(state: GraphState):
                 source_info["page"] = page
 
             sources.append(source_info)
-            
+
 #     sources = list(dict.fromkeys(
 #     doc.metadata.get("source")
 #     for doc in documents
@@ -44,23 +44,23 @@ def answer_node(state: GraphState):
     llm=get_llm()
     prompt = f"""
             You are a helpful technical documentation assistant.
-    
+
             Answer the question using only the provided context.
             If the answer is not available in the context, say:
             "I couldn't find the answer in the provided documents."
-    
+
             Context:
             {context}
-    
+
             Question:
             {question}
-    
+
             Answer:
             """
     response=llm.invoke(prompt)
     return {"answer":response.content,
             "sources":sources}
-    
+
 workflow = StateGraph(GraphState)
 workflow.add_node("retrieve",retrieve_node)
 workflow.add_node("answer",answer_node)
@@ -70,7 +70,7 @@ workflow.add_edge("retrieve","answer")
 workflow.add_edge("answer", END)
 
 app=workflow.compile()
-    
+
 # def generate_answer(question):
 #     documents=retrieve_documents(question)
 #     context= " ".join([doc.page_content for doc in documents])
@@ -99,7 +99,7 @@ app=workflow.compile()
 #     question="What is python?"
 #     answer=generate_answer(question)
 #     print("Answer:",answer)
-    
+
 if __name__ == "__main__":
     result = app.invoke({
         "question": "What is Python?"

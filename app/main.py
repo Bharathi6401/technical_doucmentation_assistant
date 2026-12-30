@@ -18,7 +18,7 @@ class AskRequest(BaseModel):
     @classmethod
     def validate_question(cls,value):
         if not value.strip():
-            raise ValueError("Question cannot be empty or ontains only space")
+            raise ValueError("Question cannot be empty or contain only spaces.")
         return value.strip()
 
 UPLOAD_DIR = Path("data/uploads")
@@ -28,9 +28,9 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 async def upload_document(file: UploadFile = File(...)):
     if not file.filename:
         raise HTTPException(status_code=400, detail="Filename is required")
-    
+
     file_extension = Path(file.filename).suffix.lower()
-    
+
     if file_extension not in [".pdf", ".md"]:
          raise HTTPException(
                 status_code=400,
@@ -47,7 +47,7 @@ async def upload_document(file: UploadFile = File(...)):
     saved_filename = f"{uuid4().hex}_{safe_filename}"
 
     file_path = UPLOAD_DIR / saved_filename
-    
+
     try:
         file_path.write_bytes(file_content)
         documents = load_document(str(file_path))
@@ -58,15 +58,15 @@ async def upload_document(file: UploadFile = File(...)):
         status_code=500,
         detail="Failed to process uploaded document. Please try again."
     ) from exc
-    
-    
+
+
     return {
     "message": "Document uploaded and processed successfully",
     "filename": saved_filename,
     "total_chunks": len(chunks),
     "chunk_ids": chunk_ids
-}    
-    
+}
+
 @app.post("/ask")
 def ask_question(request: AskRequest):
     try:
@@ -76,7 +76,7 @@ def ask_question(request: AskRequest):
             status_code=500,
             detail="Failed to generate answer. Please try again."
         ) from exc
-        
+
     return {
     "question": request.question,
     "answer": result["answer"],
